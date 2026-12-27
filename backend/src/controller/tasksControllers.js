@@ -1,15 +1,67 @@
-export const getAllTasks = (request, response) => {
-  response.status(200).send("You have 10 todo job");
+import Task from "../models/Task.js";
+
+export const getAllTasks = async (req, res) => {
+  try {
+    const tasks = await Task.find().sort({ createdAt: -1 }); // find all tasks and sort by createdAt descending
+    res.status(200).json(tasks);
+  } catch (error) {
+    console.error("Error when getting all tasks");
+    res.status(500).json({ message: "Error in system" });
+  }
 };
 
-export const createTask = (req, res) => {
-  res.status(201).json({ message: "New tasks has been added successfully" });
+export const createTask = async (req, res) => {
+  try {
+    const { title } = req.body; // Get title from request body. But want to read request body, it must go through server.js
+    // Read data from request body, destructuring, and assign to variable name title
+
+    const task = new Task({ title }); // create a new document from Model Task
+    // { title }: an object is transmitted into Model
+
+    const newTask = await task.save();
+    res.status(201).json(newTask);
+  } catch (error) {
+    console.error("Error when creating task");
+    res.status(500).json({ message: "Error in system" });
+  }
 };
 
-export const updateTask = (req, res) => {
-  res.status(200).json({ message: "New tasks has been updated successfully" });
+export const updateTask = async (req, res) => {
+  try {
+    const { title, status, completedAt } = req.body;
+    const updatedTask = await Task.findByIdAndUpdate(
+      req.params.id, // Get id from url
+      {
+        // object that we want to update
+        title,
+        status,
+        completedAt,
+      },
+      { new: true }, // return value AFTER update
+    );
+
+    if (!updatedTask) {
+      return res.status(404).json({ message: "Nonexistent task" });
+    }
+
+    res.status(200).json(updatedTask);
+  } catch (error) {
+    console.error("Error when updating task");
+    res.status(500).json({ message: "Error in system" });
+  }
 };
 
-export const deleteTask = (req, res) => {
-  res.status(200).json({ message: "New tasks has been removed successfully" });
+export const deleteTask = async (req, res) => {
+  try {
+    const deletedTask = await Task.findByIdAndDelete(req.params.id);
+
+    if (!deletedTask) {
+      return res.status(404).json({ message: "Nonexistent task" });
+    }
+
+    res.status(200).json(deletedTask);
+  } catch (error) {
+    console.error("Error when deleting task");
+    res.status(500).json({ message: "Error in system" });
+  }
 };

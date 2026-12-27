@@ -15,12 +15,18 @@ const PORT = process.env.PORT || 5001;
 const app = express(); // = express() : create an Express application
 // app is an center object, use to config and manage server
 
-connectDB(); // connect to Database
+app.use(express.json()); // Check whether data in request is json or not. If yes, change json to object.
+// If there isn't this line, each router has to parse json.
 
 app.use("/api/tasks", taskRoute); // .use : register middleware, register Routers
 // middleware: functions are executed while handling HTTP request
+// Middleware: a checkpoint that every request must go through before getting to router
+// ex: express.json(), logger (show information when calling api), auth
 
-app.listen(PORT, () => {
-  //.listen : start server - initialize HTTP server and allow server listen to requests send to PORT
-  console.log(`Server start on port ${PORT}`);
+// connect to Database
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    //.listen : start server - initialize HTTP server and allow server listen to requests send to PORT
+    console.log(`Server start on port ${PORT}`);
+  });
 });
