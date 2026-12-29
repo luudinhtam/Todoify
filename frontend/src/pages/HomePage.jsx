@@ -5,9 +5,32 @@ import Header from "@/components/Header";
 import StatsAndFilters from "@/components/StatsAndFilters";
 import TaskList from "@/components/TaskList";
 import TaskListPagination from "@/components/TaskListPagination";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+import axios from "axios";
 
 const HomePage = () => {
+  // Buffer means a thing to collect data, then continue handling
+  const [taskBuffer, setTaskBuffer] = useState([]);
+  const [activeTaskCount, setActiveTaskCount] = useState(0);
+  const [completeTaskCount, setCompleteTaskCount] = useState(0);
+
+  useEffect(() => {
+    fetchTasks();
+  }, []);
+
+  const fetchTasks = async () => {
+    try {
+      const res = await axios.get("http://localhost:5001/api/tasks");
+      setTaskBuffer(res.data.tasks);
+      setActiveTaskCount(res.data.activeCount);
+      setCompleteTaskCount(res.data.completeCount);
+    } catch (error) {
+      console.error("Error when fetch tasks: ", error);
+      toast.error("Error when fetch tasks");
+    }
+  };
+
   return (
     <div className="min-h-screen w-full relative">
       {/* Aurora Dream Corner Whispers */}
@@ -33,10 +56,13 @@ const HomePage = () => {
           <AddTask />
 
           {/* Stat and Filter */}
-          <StatsAndFilters />
+          <StatsAndFilters
+            activeTasksCount={activeTaskCount}
+            completedTasksCount={completeTaskCount}
+          />
 
           {/* Task List */}
-          <TaskList />
+          <TaskList filteredTasks={taskBuffer} />
 
           {/* Pagination and Datetime filter */}
           <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
@@ -46,7 +72,10 @@ const HomePage = () => {
           </div>
 
           {/* Footer */}
-          <Footer />
+          <Footer
+            activeTasksCount={activeTaskCount}
+            completedTasksCount={completeTaskCount}
+          />
         </div>
       </div>
     </div>
