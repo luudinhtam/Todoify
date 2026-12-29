@@ -25,29 +25,29 @@ const HomePage = () => {
       />
       {/* Your content goes here */}
       <div className="container pt-8 mx-auto relative z-10">
-        <div className="w-full max-w-2xl p-6 mx-auto space-y-6"></div>
+        <div className="w-full max-w-2xl p-6 mx-auto space-y-6">
+          {/* Header */}
+          <Header />
 
-        {/* Header */}
-        <Header />
+          {/* Add Task */}
+          <AddTask />
 
-        {/* Add Task */}
-        <AddTask />
+          {/* Stat and Filter */}
+          <StatsAndFilters />
 
-        {/* Stat and Filter */}
-        <StatsAndFilters />
+          {/* Task List */}
+          <TaskList />
 
-        {/* Task List */}
-        <TaskList />
+          {/* Pagination and Datetime filter */}
+          <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
+            <TaskListPagination />
 
-        {/* Pagination and Datetime filter */}
-        <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
-          <TaskListPagination />
+            <DateTimeFilter />
+          </div>
 
-          <DateTimeFilter />
+          {/* Footer */}
+          <Footer />
         </div>
-
-        {/* Footer */}
-        <Footer />
       </div>
     </div>
   );
