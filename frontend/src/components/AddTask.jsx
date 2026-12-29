@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 
 const AddTask = () => {
   return (
-    <Card className="p-6 mt-6 border-0 bg-gradient-card shadow-custom-lg">
+    <Card className="p-6 border-0 bg-gradient-card shadow-custom-lg">
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input
           type="text"
