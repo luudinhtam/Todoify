@@ -2,8 +2,29 @@ import Task from "../models/Task.js";
 
 export const getAllTasks = async (req, res) => {
   try {
-    const tasks = await Task.find().sort({ createdAt: -1 }); // find all tasks and sort by createdAt descending
-    res.status(200).json(tasks);
+    // const tasks = await Task.find().sort({ createdAt: -1 }); // find all tasks and sort by createdAt descending
+    // const activeCount = await Task.countDocuments({ status: "active" });
+
+    const result = await Task.aggregate([
+      {
+        // $facet is a branch, can use to run many parallel pipelines and return result at the same time
+        $facet: {
+          // Run all 3 pipelines below at the same time
+          tasks: [{ $sort: { createdAt: -1 } }], // This is a pipeline, only for sorting
+          activeCount: [{ $match: { status: "active" } }, { $count: "count" }], // $count for counting, "count" tells MongoDB return an array has the object has key is count
+          completeCount: [
+            { $match: { status: "complete" } },
+            { $count: "count" },
+          ],
+        },
+      },
+    ]);
+
+    const tasks = result[0].tasks;
+    const activeCount = result[0].activeCount[0]?.count || 0;
+    const completeCount = result[0].completeCount[0]?.count || 0;
+
+    res.status(200).json({ tasks, activeCount, completeCount });
   } catch (error) {
     console.error("Error when getting all tasks");
     res.status(500).json({ message: "Error in system" });
