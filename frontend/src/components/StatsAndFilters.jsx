@@ -30,6 +30,8 @@ const StatsAndFilters = ({
       {/* Filter */}
       <div className="flex flex-col gap-2 sm:flex-row">
         {Object.keys(FilterType).map((type) => (
+          // Why use Object.keys(), not FilterType.map()
+          // Because FilterType is an Object, not an Array, so Object.keys will take all keys of an Object and return an Array
           <Button
             key={type}
             variant={filter === type ? "gradient" : "ghost"}
