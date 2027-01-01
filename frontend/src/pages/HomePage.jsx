@@ -32,6 +32,11 @@ const HomePage = () => {
     }
   };
 
+  const handleTaskChanged = () => {
+    // When add a new task, call fetchTasks for getting new correct data
+    fetchTasks();
+  };
+
   // A variable to save filtered tasks
   // Why don't use State, because whenever HomePage rerender, this result should be recalculated, so that the result will be always correct
   const filteredTasks = taskBuffer.filter((task) => {
@@ -68,7 +73,7 @@ const HomePage = () => {
           <Header />
 
           {/* Add Task */}
-          <AddTask />
+          <AddTask handleNewTaskAdded={handleTaskChanged} />
 
           {/* Stat and Filter */}
           <StatsAndFilters
