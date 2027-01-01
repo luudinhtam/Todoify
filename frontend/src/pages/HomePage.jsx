@@ -11,9 +11,10 @@ import axios from "axios";
 
 const HomePage = () => {
   // Buffer means a thing to collect data, then continue handling
-  const [taskBuffer, setTaskBuffer] = useState([]);
-  const [activeTaskCount, setActiveTaskCount] = useState(0);
-  const [completeTaskCount, setCompleteTaskCount] = useState(0);
+  const [taskBuffer, setTaskBuffer] = useState([]); // State to save origin tasks (task buffer)
+  const [activeTaskCount, setActiveTaskCount] = useState(0); // State to save active tasks
+  const [completeTaskCount, setCompleteTaskCount] = useState(0); // State to save completed tasks
+  const [filter, setFilter] = useState("all"); // State to save filter
 
   useEffect(() => {
     fetchTasks();
@@ -30,6 +31,20 @@ const HomePage = () => {
       toast.error("Error when fetch tasks");
     }
   };
+
+  // A variable to save filtered tasks
+  // Why don't use State, because whenever HomePage rerender, this result should be recalculated, so that the result will be always correct
+  const filteredTasks = taskBuffer.filter((task) => {
+    switch (filter) {
+      case "active":
+        return task.status === "active";
+
+      case "completed":
+        return task.status === "complete";
+      default:
+        return true;
+    }
+  });
 
   return (
     <div className="min-h-screen w-full relative">
@@ -57,12 +72,14 @@ const HomePage = () => {
 
           {/* Stat and Filter */}
           <StatsAndFilters
+            filter={filter}
+            setFilter={setFilter}
             activeTasksCount={activeTaskCount}
             completedTasksCount={completeTaskCount}
           />
 
           {/* Task List */}
-          <TaskList filteredTasks={taskBuffer} />
+          <TaskList filteredTasks={filteredTasks} filter={filter} />
 
           {/* Pagination and Datetime filter */}
           <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
